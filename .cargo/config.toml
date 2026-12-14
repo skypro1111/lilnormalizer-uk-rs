@@ -1,0 +1,4 @@
+# Build for the CPU you compile on (enables NEON dotprod / AVX2 / AVX-512 VNNI where present).
+# For a portable binary, override it: RUSTFLAGS="-C target-cpu=generic" cargo build --release
+[build]
+rustflags = ["-C", "target-cpu=native"]

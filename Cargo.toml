@@ -1,0 +1,25 @@
+[package]
+name = "lilnormalizer-uk"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Pure safe Rust, zero-dependency CPU inference for the lilnormalizer-uk Ukrainian TTS text normalizer (FP32 / W8A8 INT8 safetensors)"
+repository = "https://github.com/skypro1111/lilnormalizer-uk-rs"
+readme = "README.md"
+keywords = ["ukrainian", "tts", "text-normalization", "int8", "safetensors"]
+
+[lib]
+name = "lilnormalizer"
+path = "src/lib.rs"
+
+[[bin]]
+name = "lilnorm-cli"
+path = "src/bin/lilnorm-cli.rs"
+
+[dependencies]
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+strip = "symbols"
