@@ -348,6 +348,15 @@ impl Normalizer {
         let kernels = st.meta_list("conv_kernels")?;
         let hid = u("part2_hidden")?;
         let n_attr: usize = attr_sizes.iter().sum();
+        // Windows are cut in characters and each character is at most 4 byte-fallback tokens, so the
+        // encoder needs 4 * max_len RoPE positions; the decoder needs max_decode + 4 (prefix + BOS).
+        let (max_len, overlap, max_decode, max_pos) = (u("max_len")?, u("overlap")?, u("max_decode")?, u("max_pos")?);
+        if heads == 0 || d % heads != 0 || (d / heads) % 2 != 0 {
+            return Err(format!("bad metadata: d={d}, heads={heads}"));
+        }
+        if max_len == 0 || overlap >= max_len || max_pos < 4 * max_len || max_pos < max_decode + 4 {
+            return Err(format!("bad metadata: max_len={max_len} overlap={overlap} max_decode={max_decode} max_pos={max_pos}"));
+        }
 
         let cp = st.i32("vocab.codepoints", &[vsz - u("first_char")?])?;
         let vocab = Vocab::new(&cp, u("byte0")? as u32, u("first_char")? as u32, u("eos")? as u32)?;
@@ -431,13 +440,13 @@ impl Normalizer {
             heads,
             ctx,
             rel_max,
-            max_len: u("max_len")?,
-            overlap: u("overlap")?,
-            max_decode: u("max_decode")?,
+            max_len,
+            overlap,
+            max_decode,
             bos: u("bos")? as u32,
             eos: u("eos")? as u32,
             vocab,
-            rope: Rope::new(d / heads, u("max_pos")?),
+            rope: Rope::new(d / heads, max_pos),
             p1,
             p2,
             p3,
